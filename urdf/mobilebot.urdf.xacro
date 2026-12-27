@@ -1,0 +1,127 @@
+<?xml version="1.0"?>
+
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro"
+       name="mobilebot">
+
+    <!-- Import properties and macros -->
+    <xacro:include filename="properties.xacro"/>
+    <xacro:include filename="macros.xacro"/>
+    <xacro:include filename="gazebo.xacro"/>
+
+
+    <!-- CHASSIS -->
+    <xacro:box_link
+        link_name="base_link"
+        size_x="${chassis_length}"
+        size_y="${chassis_width}"
+        size_z="${chassis_height}"
+        mass="${chassis_mass}"
+        color_rgba="${chassis_color}"
+        xyz="${chassis_x} 0 ${chassis_z}"
+        rpy="0 0 0"/>
+
+
+    <!-- LEFT DRIVEN WHEEL -->
+    <xacro:wheel_link
+        link_name="left_wheel"
+        radius="${wheel_radius}"
+        width="${wheel_width}"
+        mass="${wheel_mass}"
+        color_rgba="${wheel_color}"/>
+
+    <joint name="left_wheel_joint" type="continuous">
+
+        <parent link="base_link"/>
+        <child link="left_wheel"/>
+
+        <origin
+            xyz="0 ${wheel_separation/2} 0"
+            rpy="0 0 0"/>
+
+        <axis xyz="0 1 0"/>
+
+    </joint>
+
+
+    <!-- RIGHT DRIVEN WHEEL -->
+    <xacro:wheel_link
+        link_name="right_wheel"
+        radius="${wheel_radius}"
+        width="${wheel_width}"
+        mass="${wheel_mass}"
+        color_rgba="${wheel_color}"/>
+
+    <joint name="right_wheel_joint" type="continuous">
+
+        <parent link="base_link"/>
+        <child link="right_wheel"/>
+
+        <origin
+            xyz="0 ${-wheel_separation/2} 0"
+            rpy="0 0 0"/>
+
+        <axis xyz="0 1 0"/>
+
+    </joint>
+
+
+    <!-- CASTER FORK -->
+    <xacro:box_link
+        link_name="caster_fork"
+        size_x="${fork_length}"
+        size_y="${fork_width}"
+        size_z="${fork_height}"
+        mass="${fork_mass}"
+        color_rgba="${fork_color}"
+        xyz="${-caster_trail/2} ${caster_width/2+fork_width/2} ${-fork_height/2}"
+        rpy="0 0 0"/>
+
+
+    <!-- Passive swivel joint -->
+    <joint name="caster_swivel_joint" type="continuous">
+
+        <parent link="base_link"/>
+        <child link="caster_fork"/>
+
+        <origin
+            xyz="${caster_x} 0 ${caster_swivel_z}"
+            rpy="0 0 0"/>
+
+        <axis xyz="0 0 1"/>
+
+        <dynamics
+            damping="${caster_damping}"
+            friction="${caster_friction}"/>
+
+    </joint>
+
+
+    <!-- CASTER WHEEL -->
+
+    <xacro:wheel_link
+        link_name="caster_wheel"
+        radius="${caster_radius}"
+        width="${caster_width}"
+        mass="${caster_mass}"
+        color_rgba="${caster_color}"/>
+
+
+    <!-- Passive rolling joint -->
+    <joint name="caster_wheel_joint" type="continuous">
+
+        <parent link="caster_fork"/>
+        <child link="caster_wheel"/>
+
+        <origin
+            xyz="${-caster_trail} 0 ${-fork_height}"
+            rpy="0 0 0"/>
+
+        <axis xyz="0 1 0"/>
+
+        <dynamics
+            damping="${caster_damping}"
+            friction="${caster_friction}"/>
+
+    </joint>
+
+</robot>

@@ -1,0 +1,66 @@
+<launch>
+
+    <let name="urdf_path"
+         value="$(find-pkg-share mobilebot_description)/urdf/mobilebot.urdf.xacro"/>
+
+    <let name="rviz_config_path"
+         value="$(find-pkg-share mobilebot_description)/config/mobilebot.rviz"/>
+
+    <let name="ros_gz_bridge_path"
+         value="$(find-pkg-share mobilebot_description)/config/ros_gz_bridge.yaml"/>
+
+
+    <set_env name="IGN_GAZEBO_RESOURCE_PATH"
+             value="$(find-pkg-share mobilebot_description)/../"/>
+
+
+    <executable cmd="ign gazebo -v 4 -r empty.sdf"
+                output="screen"/>
+
+
+    <node pkg="robot_state_publisher"
+          exec="robot_state_publisher"
+          output="screen">
+
+        <param name="robot_description"
+               value="$(command 'xacro $(var urdf_path)')"/>
+
+        <param name="use_sim_time"
+               value="true"/>
+
+    </node>
+
+
+    <node pkg="ros_gz_sim"
+          exec="create"
+          args="-world empty
+                -topic /robot_description
+                -name mobilebot
+                -x 0
+                -y 0
+                -z 0.055"
+          output="screen"/>
+
+
+    <node pkg="ros_gz_bridge"
+          exec="parameter_bridge"
+          name="mobilebot_bridge"
+          output="screen">
+
+        <param name="config_file"
+               value="$(var ros_gz_bridge_path)"/>
+
+    </node>
+
+
+    <node pkg="rviz2"
+          exec="rviz2"
+          args="-d $(var rviz_config_path)"
+          output="screen">
+
+        <param name="use_sim_time"
+               value="true"/>
+
+    </node>
+
+</launch>
